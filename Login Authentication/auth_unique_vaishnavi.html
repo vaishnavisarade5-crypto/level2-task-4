@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Secure Login System</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Segoe UI, sans-serif;
+  background:linear-gradient(120deg,#232526,#414345);
+  color:white;
+}
+.box{
+  max-width:350px;
+  margin:80px auto;
+  background:#1f2933;
+  padding:25px;
+  border-radius:10px;
+  display:none;
+}
+.box h2{text-align:center;}
+input,button{
+  width:100%;
+  margin-top:10px;
+  padding:8px;
+  border:none;
+  border-radius:5px;
+}
+button{
+  background:#22c55e;
+  font-weight:bold;
+  cursor:pointer;
+}
+.link{
+  text-align:center;
+  margin-top:10px;
+  cursor:pointer;
+  color:#38bdf8;
+}
+#dashboard{
+  display:none;
+  text-align:center;
+  margin-top:100px;
+}
+.logout{
+  background:#ef4444;
+  margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- REGISTER -->
+<div class="box" id="registerBox">
+  <h2>Register</h2>
+  <input id="rUser" placeholder="Create Username">
+  <input id="rPass" type="password" placeholder="Create Password">
+  <button onclick="register()">Register</button>
+  <div class="link" onclick="showLogin()">Already registered? Login</div>
+</div>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+  <h2>Login</h2>
+  <input id="lUser" placeholder="Username">
+  <input id="lPass" type="password" placeholder="Password">
+  <button onclick="login()">Login</button>
+  <div class="link" onclick="showRegister()">New user? Register</div>
+</div>
+
+<!-- SECURED PAGE -->
+<div id="dashboard">
+  <h1>🔒 Secured Page</h1>
+  <p id="welcomeText"></p>
+  <button class="logout" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let users = JSON.parse(localStorage.getItem("authUsers")) || {};
+
+function showRegister(){
+  loginBox.style.display="none";
+  registerBox.style.display="block";
+}
+
+function showLogin(){
+  registerBox.style.display="none";
+  loginBox.style.display="block";
+}
+
+function register(){
+  let u = rUser.value.trim();
+  let p = rPass.value.trim();
+  if(u==""||p==""){alert("Fill all fields");return;}
+  if(users[u]){alert("User already exists");return;}
+  users[u] = btoa(p); // encoded password
+  localStorage.setItem("authUsers",JSON.stringify(users));
+  alert("Registration successful");
+  showLogin();
+}
+
+function login(){
+  let u = lUser.value.trim();
+  let p = lPass.value.trim();
+  if(users[u] && users[u]===btoa(p)){
+    sessionStorage.setItem("loggedUser",u);
+    openDashboard();
+  }else{
+    alert("Invalid credentials");
+  }
+}
+
+function openDashboard(){
+  loginBox.style.display="none";
+  registerBox.style.display="none";
+  dashboard.style.display="block";
+  welcomeText.innerText = "Welcome, " + sessionStorage.getItem("loggedUser");
+}
+
+function logout(){
+  sessionStorage.removeItem("loggedUser");
+  location.reload();
+}
+
+if(sessionStorage.getItem("loggedUser")){
+  openDashboard();
+}else{
+  showRegister();
+}
+</script>
+
+</body>
+</html>
